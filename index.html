@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title> CHEMISTRY ACIDS,BASES, & SALTS </title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>ACIDS AND BASES</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>ACIDS AND BASES</h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+const baseQuizData = [
+    // ================= 80 STANDARD MCQS (Q1 - Q80) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "The word 'acid' is derived from the Latin word 'acidus', which means what?",
+        qT: "'அமிலம்' (Acid) என்ற சொல் எந்தப் பொருளைக் கொண்ட 'அசிடஸ்' என்ற லத்தீன் சொல்லிலிருந்து பெறப்பட்டது?",
+        oE: ["Sour taste", "Bitter taste", "Salty taste", "Sweet taste"],
+        oT: ["புளிப்புச் சுவை", "கசப்புச் சுவை", "உப்புச் சுவை", "இனிப்புச் சுவை"],
+        a: 0,
+        exp: "The word 'acid' comes from the Latin word 'acidus', meaning sour taste. Lemon juice, vinegar, and grape juice are acidic."
+    },
+    // 2 (a: 1)
+    {
+        qE: "Which ions are furnished by an acid when it is dissolved in water?",
+        qT: "அமிலம் நீரில் கரையும்போது எந்த அயனிகளை வெளியிடுகிறது?",
+        oE: ["Hydroxide ions", "Hydrogen or hydronium ions", "Chloride ions only", "Carbonate ions"],
+        oT: ["ஹைட்ராக்சைடு அயனிகள்", "ஹைட்ரஜன் அல்லது ஹைட்ரோனியம் அயனிகள்", "குளோரைடு அயனிகள் மட்டும்", "கார்பனேட் அயனிகள்"],
+        a: 1,
+        exp: "An acid is a substance that furnishes H+ ions or H3O+ (hydronium) ions when dissolved in water."
+    },
+    // 3 (a: 2)
+    {
+        qE: "Which of the following is an example of an acid that exists in the solid state?",
+        qT: "பின்வருவனவற்றில் திண்ம நிலையில் காணப்படும் அமிலத்திற்கு உதாரணம் எது?",
+        oE: ["Hydrochloric acid", "Nitric acid", "Benzoic acid", "Sulphuric acid"],
+        oT: ["ஹைட்ரோகுளோரிக் அமிலம்", "நைட்ரிக் அமிலம்", "பென்சாயிக் அமிலம்", "சல்பியூரிக் அமிலம்"],
+        a: 2,
+        exp: "Generally acids exist in the liquid state, but a few such as Benzoic acid exist in the solid state."
+    },
+    // 4 (a: 3)
+    {
+        qE: "What colour change occurs when blue litmus paper is treated with an acid?",
+        qT: "நீல லிட்மஸ் தாளை அமிலத்தில் நனைக்கும்போது என்ன நிற மாற்றம் ஏற்படும்?",
+        oE: ["Turns yellow", "Turns colourless", "Turns green", "Turns red"],
+        oT: ["மஞ்சளாக மாறும்", "நிறமற்றதாக மாறும்", "பச்சையாக மாறும்", "சிவப்பாக மாறும்"],
+        a: 3,
+        exp: "Acids turn blue litmus paper red, whereas bases turn red litmus paper blue."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "Why do aqueous solutions of acids conduct electricity?",
+        qT: "அமிலங்களின் நீர்க்கரைசல்கள் ஏன் மின்சாரத்தைக் கடத்துகின்றன?",
+        oE: ["Due to their sour taste", "Due to their colourless nature", "Due to ionisation in water", "Due to high boiling point"],
+        oT: ["புளிப்புச் சுவை காரணமாக", "நிறமற்ற தன்மை காரணமாக", "நீரில் அயனியாக்கம் அடைவதால்", "அதிக கொதிநிலை காரணமாக"],
+        a: 2,
+        exp: "Solutions of acids conduct electricity because they undergo ionisation in water to produce free ions."
+    },
+    // 6 (a: 0)
+    {
+        qE: "Which gas is released when metals like zinc, magnesium, or iron react with dilute acids?",
+        qT: "துத்தநாகம், மெக்னீசியம் அல்லது இரும்பு போன்ற உலோகங்கள் நீர்த்த அமிலங்களுடன் வினைபுரியும்போது எந்த வாயு வெளியேறுகிறது?",
+        oE: ["Hydrogen", "Carbon dioxide", "Oxygen", "Nitrogen"],
+        oT: ["ஹைட்ரஜன்", "கார்பன் டை ஆக்சைடு", "ஆக்ஸிஜன்", "நைட்ரஜன்"],
+        a: 0,
+        exp: "Active metals react with dilute acids to form metal salts and release hydrogen gas (e.g., Zn + 2HCl -> ZnCl2 + H2)."
+    },
+    // 7 (a: 3)
+    {
+        qE: "Which gas is evolved when metal carbonates or bicarbonates react with dilute acids?",
+        qT: "உலோக கார்பனேட்டுகள் அல்லது பைகார்பனேட்டுகள் நீர்த்த அமிலங்களுடன் வினைபுரியும்போது எந்த வாயு வெளிப்படுகிறது?",
+        oE: ["Hydrogen", "Chlorine", "Sulphur dioxide", "Carbon dioxide"],
+        oT: ["ஹைட்ரஜன்", "குளோரின்", "சல்பர் டை ஆக்சைடு", "கார்பன் டை ஆக்சைடு"],
+        a: 3,
+        exp: "Metal carbonates and bicarbonates react with dilute acids to produce salt, water, and carbon dioxide gas."
+    },
+    // 8 (a: 1)
+    {
+        qE: "What are the products formed when a metal oxide reacts with a dilute acid?",
+        qT: "ஒரு உலோக ஆக்சைடு நீர்த்த அமிலத்துடன் வினைபுரியும்போது உருவாகும் விளைபொருட்கள் யாவை?",
+        oE: ["Metal salt and hydrogen", "Metal salt and water", "Metal hydroxide and carbon dioxide", "Metal carbonate and water"],
+        oT: ["உலோக உப்பு மற்றும் ஹைட்ரஜன்", "உலோக உப்பு மற்றும் நீர்", "உலோக ஹைட்ராக்சைடு மற்றும் கார்பன் டை ஆக்சைடு", "உலோக கார்பனேட் மற்றும் நீர்"],
+        a: 1,
+        exp: "Metal oxides react with dilute acids to form metallic salts and water (e.g., CaO + 2HCl -> CaCl2 + H2O)."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "Which acid present in our stomach helps in the digestion of food?",
+        qT: "நமது வயிற்றில் காணப்பட்டு உணவு செரிமானத்திற்கு உதவும் அமிலம் எது?",
+        oE: ["Sulphuric acid", "Hydrochloric acid", "Nitric acid", "Acetic acid"],
+        oT: ["சல்பியூரிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்", "நைட்ரிக் அமிலம்", "அசிட்டிக் அமிலம்"],
+        a: 1,
+        exp: "Hydrochloric acid (HCl) present in gastric juices helps in the digestion of food."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Which acid is popularly known as the 'King of Chemicals'?",
+        qT: "'வேதிப்பொருட்களின் அரசன்' என்று பிரபலமாக அழைக்கப்படும் அமிலம் எது?",
+        oE: ["Hydrochloric acid", "Nitric acid", "Acetic acid", "Sulphuric acid"],
+        oT: ["ஹைட்ரோகுளோரிக் அமிலம்", "நைட்ரிக் அமிலம்", "அசிட்டிக் அமிலம்", "சல்பியூரிக் அமிலம்"],
+        a: 3,
+        exp: "Sulphuric acid (H2SO4) is called the King of Chemicals and is widely used as a dehydrating agent and in industries."
+    },
+    // 11 (a: 0)
+    {
+        qE: "Which acid is commonly used to preserve food materials like pickles?",
+        qT: "ஊறுகாய் போன்ற உணவுப் பொருட்களைப் பதப்படுத்தப் பொதுவாகப் பயன்படுத்தப்படும் அமிலம் எது?",
+        oE: ["Benzoic acid", "Nitric acid", "Phosphoric acid", "Carbonic acid"],
+        oT: ["பென்சாயிக் அமிலம்", "நைட்ரிக் அமிலம்", "பாஸ்பாரிக் அமிலம்", "கார்பானிக் அமிலம்"],
+        a: 0,
+        exp: "Benzoic acid (and vinegar/acetic acid) is used to preserve food materials such as pickles."
+    },
+    // 12 (a: 2)
+    {
+        qE: "Sodium or potassium salts of higher fatty acids are used to manufacture which product?",
+        qT: "உயர் கொழுப்பு அமிலங்களின் சோடியம் அல்லது பொட்டாசியம் உப்புகள் எந்தப் பொருளைத் தயாரிக்கப் பயன்படுகின்றன?",
+        oE: ["Fertilisers", "Explosives", "Washing and bathing soaps", "Glass"],
+        oT: ["உரங்கள்", "வெடிபொருட்கள்", "சலவை மற்றும் குளியல் சோப்புகள்", "கண்ணாடி"],
+        a: 2,
+        exp: "Sodium or potassium salts of higher fatty acids are used to make washing and bathing soaps."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "Acids found in rocks and minerals, such as HCl, HNO3, and H2SO4, are classified as what?",
+        qT: "பாறைகள் மற்றும் தாதுக்களில் காணப்படும் HCl, HNO3 மற்றும் H2SO4 போன்ற அமிலங்கள் எவ்வாறு வகைப்படுத்தப்படுகின்றன?",
+        oE: ["Organic acids", "Weak acids", "Fatty acids", "Inorganic or mineral acids"],
+        oT: ["கரிம அமிலங்கள்", "வலிமை குறைந்த அமிலங்கள்", "கொழுப்பு அமிலங்கள்", "கனிம அமிலங்கள்"],
+        a: 3,
+        exp: "Acids derived from rocks and minerals are called inorganic or mineral acids, and they are generally strong acids."
+    },
+    // 14 (a: 2)
+    {
+        qE: "Which of the following is an example of a tribasic acid?",
+        qT: "பின்வருவனவற்றில் முக்காரத்துவ அமிலத்திற்கு உதாரணம் எது?",
+        oE: ["HCl", "H2SO4", "H3PO4", "HNO3"],
+        oT: ["HCl", "H2SO4", "H3PO4", "HNO3"],
+        a: 2,
+        exp: "Phosphoric acid (H3PO4) is a tribasic acid because it gives three hydrogen ions per molecule in solution."
+    },
+    // 15 (a: 1)
+    {
+        qE: "Which acid is present in apples?",
+        qT: "ஆப்பிளில் காணப்படும் அமிலம் எது?",
+        oE: ["Citric acid", "Malic acid", "Tartaric acid", "Oxalic acid"],
+        oT: ["சிட்ரிக் அமிலம்", "மாலிக் அமிலம்", "டார்டாரிக் அமிலம்", "ஆக்சாலிக் அமிலம்"],
+        a: 1,
+        exp: "Apples contain Malic acid."
+    },
+    // 16 (a: 0)
+    {
+        qE: "Which acid is present in tomatoes?",
+        qT: "தக்காளியில் காணப்படும் அமிலம் எது?",
+        oE: ["Oxalic acid", "Lactic acid", "Formic acid", "Malic acid"],
+        oT: ["ஆக்சாலிக் அமிலம்", "லாக்டிக் அமிலம்", "பார்மிக் அமிலம்", "மாலிக் அமிலம்"],
+        a: 0,
+        exp: "Tomatoes contain Oxalic acid."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "Which acid is found in grapes?",
+        qT: "திராட்சையில் காணப்படும் அமிலம் எது?",
+        oE: ["Tartaric acid", "Citric acid", "Malic acid", "Acetic acid"],
+        oT: ["டார்டாரிக் அமிலம்", "சிட்ரிக் அமிலம்", "மாலிக் அமிலம்", "அசிட்டிக் அமிலம்"],
+        a: 0,
+        exp: "Grapes contain Tartaric acid."
+    },
+    // 18 (a: 2)
+    {
+        qE: "Which acid is present in curd and milk products?",
+        qT: "தயிர் மற்றும் பால் பொருட்களில் காணப்படும் அமிலம் எது?",
+        oE: ["Formic acid", "Oxalic acid", "Lactic acid", "Citric acid"],
+        oT: ["பார்மிக் அமிலம்", "ஆக்சாலிக் அமிலம்", "லாக்டிக் அமிலம்", "சிட்ரிக் அமிலம்"],
+        a: 2,
+        exp: "Curd and milk products contain Lactic acid."
+    },
+    // 19 (a: 1)
+    {
+        qE: "Which acid is injected by an ant sting?",
+        qT: "எறும்பு கடிக்கும்போது உடலில் செலுத்தப்படும் அமிலம் எது?",
+        oE: ["Acetic acid", "Formic acid", "Lactic acid", "Tartaric acid"],
+        oT: ["அசிட்டிக் அமிலம்", "பார்மிக் அமிலம்", "லாக்டிக் அமிலம்", "டார்டாரிக் அமிலம்"],
+        a: 1,
+        exp: "Ants contain Formic acid (HCOOH)."
+    },
+    // 20 (a: 3)
+    {
+        qE: "Which acid is present in lemon?",
+        qT: "எலுமிச்சையில் காணப்படும் அமிலம் எது?",
+        oE: ["Malic acid", "Oxalic acid", "Acetic acid", "Citric acid"],
+        oT: ["மாலிக் அமிலம்", "ஆக்சாலிக் அமிலம்", "அசிட்டிக் அமிலம்", "சிட்ரிக் அமிலம்"],
+        a: 3,
+        exp: "Lemon contains Citric acid, which is also used as a flavouring agent and food preservative."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "Acetic acid (CH3COOH) has four hydrogen atoms in its molecule, yet it is classified as what type of acid based on basicity?",
+        qT: "அசிட்டிக் அமிலம் (CH3COOH) நான்கு ஹைட்ரஜன் அணுக்களைக் கொண்டிருந்தாலும், காரத்துவத்தின் அடிப்படையில் அது எவ்வகை அமிலமாகும்?",
+        oE: ["Dibasic acid", "Monobasic acid", "Tribasic acid", "Tetrabasic acid"],
+        oT: ["இருகாரத்துவ அமிலம்", "ஒற்றைக்காரத்துவ அமிலம்", "முக்காரத்துவ அமிலம்", "நான்குகாரத்துவ அமிலம்"],
+        a: 1,
+        exp: "Although acetic acid has four hydrogen atoms, only one is replaceable; hence it is a monobasic acid."
+    },
+    // 22 (a: 0)
+    {
+        qE: "What are acids that ionise completely in water, such as HCl, called?",
+        qT: "நீரில் முழுமையாக அயனியாக்கம் அடையும் HCl போன்ற அமிலங்கள் எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Strong acids", "Weak acids", "Organic acids", "Dilute acids"],
+        oT: ["வலிமை மிகுந்த அமிலங்கள்", "வலிமை குறைந்த அமிலங்கள்", "கரிம அமிலங்கள்", "நீர்த்த அமிலங்கள்"],
+        a: 0,
+        exp: "Strong acids ionise completely in water, whereas weak acids like CH3COOH ionise only partially."
+    },
+    // 23 (a: 3)
+    {
+        qE: "Which acid is used as a pickling agent before galvanisation and in the manufacture of gelatin from bones?",
+        qT: "நாகமுலாம் பூசுவதற்கு முன்பு சுத்தம் செய்யும் பொருளாகவும், எலும்புகளிலிருந்து ஜெலட்டின் தயாரிக்கவும் பயன்படும் அமிலம் எது?",
+        oE: ["Nitric acid", "Sulphuric acid", "Tartaric acid", "Hydrochloric acid"],
+        oT: ["நைட்ரிக் அமிலம்", "சல்பியூரிக் அமிலம்", "டார்டாரிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்"],
+        a: 3,
+        exp: "Hydrochloric acid (HCl) is used as a pickling agent before galvanisation, in leather tanning, in dyeing/textiles, and to make gelatin from bones."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Which acid is used in the manufacture of explosives like TNT, TNB, Picric acid, and nitroglycerine (dynamite)?",
+        qT: "டிஎன்டி, டிஎன்பி, பிக்ரிக் அமிலம் மற்றும் நைட்ரோகிளிசரின் போன்ற வெடிபொருட்களைத் தயாரிக்கப் பயன்படும் அமிலம் எது?",
+        oE: ["Hydrochloric acid", "Acetic acid", "Nitric acid", "Ascorbic acid"],
+        oT: ["ஹைட்ரோகுளோரிக் அமிலம்", "அசிட்டிக் அமிலம்", "நைட்ரிக் அமிலம்", "அஸ்கார்பிக் அமிலம்"],
+        a: 2,
+        exp: "Nitric acid (HNO3) is used to manufacture explosives (TNT, TNB, picric acid, dynamite), ammonium nitrate fertiliser, and rayon."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "Which acid is found in the first shower of rainwater and forms nitrates in the soil?",
+        qT: "முதல் மழைநீரில் காணப்பட்டு மண்ணில் நைட்ரேட்டுகளை உருவாக்கும் அமிலம் எது?",
+        oE: ["Hydrochloric acid", "Tartaric acid", "Lactic acid", "Nitric acid"],
+        oT: ["ஹைட்ரோகுளோரிக் அமிலம்", "டார்டாரிக் அமிலம்", "லாக்டிக் அமிலம்", "நைட்ரிக் அமிலம்"],
+        a: 3,
+        exp: "Nitric acid (HNO3) is found in rainwater (first shower) and forms nitrates in the soil."
+    },
+    // 26 (a: 1)
+    {
+        qE: "Which acid is used in lead storage batteries?",
+        qT: "காரீய சேமிப்பு மின்கலன்களில் பயன்படுத்தப்படும் அமிலம் எது?",
+        oE: ["Nitric acid", "Sulphuric acid", "Hydrochloric acid", "Formic acid"],
+        oT: ["நைட்ரிக் அமிலம்", "சல்பியூரிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்", "பார்மிக் அமிலம்"],
+        a: 1,
+        exp: "Sulphuric acid (H2SO4) is used in lead storage batteries, alum manufacture, fertilisers, drugs, and detergents."
+    },
+    // 27 (a: 2)
+    {
+        qE: "Ascorbic acid is a well-known source of which vitamin?",
+        qT: "அஸ்கார்பிக் அமிலம் எந்த வைட்டமினின் முக்கிய ஆதாரமாகும்?",
+        oE: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"],
+        oT: ["வைட்டமின் A", "வைட்டமின் B", "வைட்டமின் C", "வைட்டமின் D"],
+        a: 2,
+        exp: "Ascorbic acid is a source of Vitamin C."
+    },
+    // 28 (a: 0)
+    {
+        qE: "Baking powder is a mixture of sodium bicarbonate and which acid?",
+        qT: "சமையல் தூள் (Baking powder) என்பது சோடியம் பைகார்பனேட் மற்றும் எந்த அமிலத்தின் கலவையாகும்?",
+        oE: ["Tartaric acid", "Nitric acid", "Hydrochloric acid", "Benzoic acid"],
+        oT: ["டார்டாரிக் அமிலம்", "நைட்ரிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்", "பென்சாயிக் அமிலம்"],
+        a: 0,
+        exp: "Baking powder is a mixture of baking soda (sodium bicarbonate) and tartaric acid."
+    },
+
+    // Block 8 (2, 3, 0, 1)
+    // 29 (a: 2)
+    {
+        qE: "Which ions are released by a base when dissolved in water?",
+        qT: "ஒரு காரம் நீரில் கரையும்போது எந்த அயனிகளை வெளியிடுகிறது?",
+        oE: ["Hydrogen ions", "Hydronium ions", "Hydroxide ions", "Sulphate ions"],
+        oT: ["ஹைட்ரஜன் அயனிகள்", "ஹைட்ரோனியம் அயனிகள்", "ஹைட்ராக்சைடு அயனிகள்", "சல்பேட் அயனிகள்"],
+        a: 2,
+        exp: "A base is a substance that releases hydroxide ions (OH-) when dissolved in water."
+    },
+    // 30 (a: 3)
+    {
+        qE: "What are the characteristic taste and touch of bases?",
+        qT: "காரங்களின் சிறப்பியல்பு சுவை மற்றும் தொடு உணர்வு எவ்வாறு இருக்கும்?",
+        oE: ["Sour and rough", "Sweet and sticky", "Salty and dry", "Bitter and soapy"],
+        oT: ["புளிப்பு மற்றும் கரடுமுரடான", "இனிப்பு மற்றும் ஒட்டும் தன்மை", "உப்பு மற்றும் வறண்ட", "கசப்பு மற்றும் வழவழப்பான"],
+        a: 3,
+        exp: "Bases are bitter in taste and soapy to touch (e.g., washing soda, caustic soda, caustic potash)."
+    },
+    // 31 (a: 0)
+    {
+        qE: "What colour does phenolphthalein show in a basic medium?",
+        qT: "கார ஊடகத்தில் பினாப்தலீன் நிறங்காட்டி எந்த நிறத்தைக் காட்டும்?",
+        oE: ["Pink", "Colourless", "Yellow", "Blue"],
+        oT: ["இளஞ்சிவப்பு", "நிறமற்றது", "மஞ்சள்", "நீலம்"],
+        a: 0,
+        exp: "Phenolphthalein is colourless in an acidic medium and turns pink in a basic medium."
+    },
+    // 32 (a: 1)
+    {
+        qE: "What colour does methyl orange show in a basic medium?",
+        qT: "கார ஊடகத்தில் மெத்தில் ஆரஞ்சு நிறங்காட்டி எந்த நிறத்தைக் காட்டும்?",
+        oE: ["Pink", "Yellow", "Red", "Colourless"],
+        oT: ["இளஞ்சிவப்பு", "மஞ்சள்", "சிவப்பு", "நிறமற்றது"],
+        a: 1,
+        exp: "Methyl orange is pink in an acidic medium and yellow in a basic medium."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "Which of the following is an example of a strong base that ionises completely in aqueous solution?",
+        qT: "நீர்க்கரைசலில் முழுமையாக அயனியாக்கம் அடையும் வலிமை மிகுந்த காரத்திற்கு உதாரணம் எது?",
+        oE: ["NaOH", "NH4OH", "Ca(OH)2", "Mg(OH)2"],
+        oT: ["NaOH", "NH4OH", "Ca(OH)2", "Mg(OH)2"],
+        a: 0,
+        exp: "NaOH and KOH are strong bases, whereas NH4OH and Ca(OH)2 are weak bases."
+    },
+    // 34 (a: 3)
+    {
+        qE: "Which of the following is an example of a triacidic base?",
+        qT: "பின்வருவனவற்றில் முவ்வமிலத்துவ காரத்திற்கு உதாரணம் எது?",
+        oE: ["NaOH", "KOH", "Ca(OH)2", "Al(OH)3"],
+        oT: ["NaOH", "KOH", "Ca(OH)2", "Al(OH)3"],
+        a: 3,
+        exp: "Al(OH)3 and Fe(OH)3 are triacidic bases because they give three hydroxide ions per molecule."
+    },
+    // 35 (a: 2)
+    {
+        qE: "What are bases that dissolve in water specifically called?",
+        qT: "நீரில் கரையும் காரங்கள் எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Salts", "Indicators", "Alkalies", "Oxides"],
+        oT: ["உப்புகள்", "நிறங்காட்டிகள்", "எரிகாரங்கள் (Alkalies)", "ஆக்சைடுகள்"],
+        a: 2,
+        exp: "Water-soluble bases are called alkalies (e.g., NaOH, KOH). All alkalies are bases, but not all bases are alkalies."
+    },
+    // 36 (a: 1)
+    {
+        qE: "What salt is formed along with hydrogen gas when zinc reacts with sodium hydroxide?",
+        qT: "துத்தநாகம் சோடியம் ஹைட்ராக்சைடுடன் வினைபுரியும்போது ஹைட்ரஜன் வாயுவுடன் உருவாகும் உப்பு எது?",
+        oE: ["Zinc chloride", "Sodium zincate", "Sodium carbonate", "Zinc sulphate"],
+        oT: ["துத்தநாக குளோரைடு", "சோடியம் ஜிங்கேட்", "சோடியம் கார்பனேட்", "துத்தநாக சல்பேட்"],
+        a: 1,
+        exp: "Zinc reacts with sodium hydroxide to form sodium zincate (Na2ZnO2) and hydrogen gas."
+    },
+
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "What is formed when sodium hydroxide reacts with the non-metallic oxide carbon dioxide?",
+        qT: "சோடியம் ஹைட்ராக்சைடு அலோக ஆக்சைடான கார்பன் டை ஆக்சைடுடன் வினைபுரியும்போது என்ன உருவாகிறது?",
+        oE: ["Sodium chloride and water", "Sodium carbonate and water", "Sodium zincate and hydrogen", "Sodium sulphate and oxygen"],
+        oT: ["சோடியம் குளோரைடு மற்றும் நீர்", "சோடியம் கார்பனேட் மற்றும் நீர்", "சோடியம் ஜிங்கேட் மற்றும் ஹைட்ரஜன்", "சோடியம் சல்பேட் மற்றும் ஆக்ஸிஜன்"],
+        a: 1,
+        exp: "Non-metallic oxide + Base -> Salt + Water; specifically, 2NaOH + CO2 -> Na2CO3 + H2O."
+    },
+    // 38 (a: 2)
+    {
+        qE: "Which base is used in whitewashing buildings?",
+        qT: "கட்டிடங்களுக்கு வெள்ளையடிக்கப் பயன்படும் காரம் எது?",
+        oE: ["Sodium hydroxide", "Magnesium hydroxide", "Calcium hydroxide", "Ammonium hydroxide"],
+        oT: ["சோடியம் ஹைட்ராக்சைடு", "மெக்னீசியம் ஹைட்ராக்சைடு", "கால்சியம் ஹைட்ராக்சைடு", "அம்மோனியம் ஹைட்ராக்சைடு"],
+        a: 2,
+        exp: "Calcium hydroxide is used for whitewashing buildings."
+    },
+    // 39 (a: 0)
+    {
+        qE: "Which base is used as a medicine for stomach disorders?",
+        qT: "வயிற்றுக் கோளாறுகளுக்கு மருந்தாகப் பயன்படுத்தப்படும் காரம் எது?",
+        oE: ["Magnesium hydroxide", "Sodium hydroxide", "Calcium hydroxide", "Potassium hydroxide"],
+        oT: ["மெக்னீசியம் ஹைட்ராக்சைடு", "சோடியம் ஹைட்ராக்சைடு", "கால்சியம் ஹைட்ராக்சைடு", "பொட்டாசியம் ஹைட்ராக்சைடு"],
+        a: 0,
+        exp: "Magnesium hydroxide is used as an antacid medicine for stomach disorders."
+    },
+    // 40 (a: 3)
+    {
+        qE: "Which base is used to remove grease stains from clothes?",
+        qT: "துணிகளில் உள்ள எண்ணெய் மற்றும் கிரீஸ் கறைகளை நீக்கப் பயன்படும் காரம் எது?",
+        oE: ["Calcium hydroxide", "Magnesium hydroxide", "Sodium hydroxide", "Ammonium hydroxide"],
+        oT: ["கால்சியம் ஹைட்ராக்சைடு", "மெக்னீசியம் ஹைட்ராக்சைடு", "சோடியம் ஹைட்ராக்சைடு", "அம்மோனியம் ஹைட்ராக்சைடு"],
+        a: 3,
+        exp: "Ammonium hydroxide (NH4OH) is used to remove grease stains from clothes."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "Which base is primarily used in the manufacture of soaps?",
+        qT: "சோப்புகள் தயாரிப்பில் முதன்மையாகப் பயன்படுத்தப்படும் காரம் எது?",
+        oE: ["Calcium hydroxide", "Ammonium hydroxide", "Sodium hydroxide", "Aluminium hydroxide"],
+        oT: ["கால்சியம் ஹைட்ராக்சைடு", "அம்மோனியம் ஹைட்ராக்சைடு", "சோடியம் ஹைட்ராக்சைடு", "அலுமினியம் ஹைட்ராக்சைடு"],
+        a: 2,
+        exp: "Sodium hydroxide (NaOH) is used in the manufacture of soaps."
+    },
+    // 42 (a: 0)
+    {
+        qE: "What type of salt is obtained by the complete neutralisation of an acid by a base, such as NaCl?",
+        qT: "ஒரு அமிலம் காரத்தால் முழுமையாக நடுநிலையாக்கப்படும்போது உருவாகும் NaCl போன்ற உப்பு எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Normal salt", "Acid salt", "Basic salt", "Double salt"],
+        oT: ["சாதாரண உப்பு", "அமில உப்பு", "கார உப்பு", "இரட்டை உப்பு"],
+        a: 0,
+        exp: "A normal salt (e.g., NaCl) is formed by the complete neutralisation of an acid by a base."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Sodium bisulphate (NaHSO4), formed by the partial replacement of hydrogen ions of a polybasic acid, is an example of what?",
+        qT: "பல்காரத்துவ அமிலத்தின் ஹைட்ரஜன் அயனிகள் பகுதியளவு இடப்பெயர்ச்சி அடைவதால் உருவாகும் NaHSO4 எவ்வகை உப்பிற்கு உதாரணம்?",
+        oE: ["Normal salt", "Acid salt", "Basic salt", "Double salt"],
+        oT: ["சாதாரண உப்பு", "அமில உப்பு", "கார உப்பு", "இரட்டை உப்பு"],
+        a: 1,
+        exp: "NaHSO4 is an acid salt formed when NaOH partially neutralises H2SO4."
+    },
+    // 44 (a: 3)
+    {
+        qE: "Pb(OH)Cl, formed by the partial replacement of hydroxide ions of a diacidic base with an acid radical, is an example of what?",
+        qT: "இருஅமிலத்துவ காரத்தின் ஹைட்ராக்சைடு அயனிகள் பகுதியளவு இடப்பெயர்ச்சி அடைவதால் உருவாகும் Pb(OH)Cl எவ்வகை உப்பிற்கு உதாரணம்?",
+        oE: ["Normal salt", "Acid salt", "Double salt", "Basic salt"],
+        oT: ["சாதாரண உப்பு", "அமில உப்பு", "இரட்டை உப்பு", "கார உப்பு"],
+        a: 3,
+        exp: "Pb(OH)Cl is a basic salt formed from Pb(OH)2 + HCl."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3)
+    {
+        qE: "Potash alum is a double salt made by combining which two simple salts in equimolar ratio?",
+        qT: "படிகாரம் (Potash alum) என்ற இரட்டை உப்பு எந்த இரண்டு எளிய உப்புகளின் சமமோலார் கலவையாகும்?",
+        oE: ["Sodium chloride and potassium chloride", "Calcium sulphate and magnesium sulphate", "Sodium carbonate and aluminium chloride", "Potassium sulphate and aluminium sulphate"],
+        oT: ["சோடியம் குளோரைடு மற்றும் பொட்டாசியம் குளோரைடு", "கால்சியம் சல்பேட் மற்றும் மெக்னீசியம் சல்பேட்", "சோடியம் கார்பனேட் மற்றும் அலுமினியம் குளோரைடு", "பொட்டாசியம் சல்பேட் மற்றும் அலுமினியம் சல்பேட்"],
+        a: 3,
+        exp: "Potash alum, KAl(SO4)2·12H2O, is a double salt made of potassium sulphate and aluminium sulphate."
+    },
+    // 46 (a: 0)
+    {
+        qE: "Which of the following chloride salts is insoluble in water?",
+        qT: "பின்வரும் குளோரைடு உப்புகளில் நீரில் கரையாத உப்பு எது?",
+        oE: ["Silver chloride", "Sodium chloride", "Potassium chloride", "Calcium chloride"],
+        oT: ["சில்வர் குளோரைடு", "சோடியம் குளோரைடு", "பொட்டாசியம் குளோரைடு", "கால்சியம் குளோரைடு"],
+        a: 0,
+        exp: "While sodium chloride and potassium chloride are soluble in water, silver chloride is insoluble in water."
+    },
+    // 47 (a: 2)
+    {
+        qE: "Which wire is used to introduce a salt paste made with concentrated HCl into a flame during the Flame Test?",
+        qT: "சுடர் சோதனையின் போது அடர் HCl உடன் தயாரிக்கப்பட்ட உப்புப் பசையைச் சுடரில் காட்டப் பயன்படும் கம்பி எது?",
+        oE: ["Copper wire", "Iron wire", "Platinum wire", "Silver wire"],
+        oT: ["தாமிரக் கம்பி", "இரும்புக் கம்பி", "பிளாட்டினம் கம்பி", "வெள்ளிக் கம்பி"],
+        a: 2,
+        exp: "In the Flame Test, a paste of the salt with concentrated HCl is introduced into the flame using a platinum wire."
+    },
+    // 48 (a: 1)
+    {
+        qE: "In the Flame Test, a 'Brick red' flame indicates the presence of which element?",
+        qT: "சுடர் சோதனையில் 'செங்கல் சிவப்பு' நிறச் சுடர் எந்தத் தனிமத்தின் இருப்பைக் குறிக்கிறது?",
+        oE: ["Sodium", "Calcium", "Potassium", "Zinc"],
+        oT: ["சோடியம்", "கால்சியம்", "பொட்டாசியம்", "துத்தநாகம்"],
+        a: 1,
+        exp: "In the Flame Test, Brick red indicates Calcium (Ca), Golden yellow indicates Sodium (Na), Pink violet indicates Potassium (K), and Green flashes indicate Zinc (Zn2+)."
+    },
+
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0)
+    {
+        qE: "In the Flame Test, a 'Golden yellow' flame confirms the presence of which element?",
+        qT: "சுடர் சோதனையில் 'தங்க மஞ்சள்' நிறச் சுடர் எந்தத் தனிமத்தின் இருப்பை உறுதிப்படுத்துகிறது?",
+        oE: ["Sodium", "Calcium", "Potassium", "Zinc"],
+        oT: ["சோடியம்", "கால்சியம்", "பொட்டாசியம்", "துத்தநாகம்"],
+        a: 0,
+        exp: "Sodium (Na) produces a Golden yellow flame in the Flame Test."
+    },
+    // 50 (a: 1)
+    {
+        qE: "In the Flame Test, a 'Pink violet' flame indicates the presence of which element?",
+        qT: "சுடர் சோதனையில் 'இளஞ்சிவப்பு ஊதா' நிறச் சுடர் எந்தத் தனிமத்தின் இருப்பைக் குறிக்கிறது?",
+        oE: ["Calcium", "Potassium", "Sodium", "Zinc"],
+        oT: ["கால்சியம்", "பொட்டாசியம்", "சோடியம்", "துத்தநாகம்"],
+        a: 1,
+        exp: "Potassium (K) produces a Pink violet flame in the Flame Test."
+    },
+    // 51 (a: 3)
+    {
+        qE: "What is the chemical name and formula of Washing Soda?",
+        qT: "சலவை சோடாவின் வேதியியல் பெயர் மற்றும் வாய்ப்பாடு என்ன?",
+        oE: ["Sodium chloride - NaCl", "Sodium bicarbonate - NaHCO3", "Calcium oxychloride - CaOCl2", "Sodium carbonate - Na2CO3"],
+        oT: ["சோடியம் குளோரைடு - NaCl", "சோடியம் பைகார்பனேட் - NaHCO3", "கால்சியம் ஆக்ஸிகுளோரைடு - CaOCl2", "சோடியம் கார்பனேட் - Na2CO3"],
+        a: 3,
+        exp: "Washing Soda is Sodium Carbonate (Na2CO3), used in softening hard water and in the glass, soap, and paper industries."
+    },
+    // 52 (a: 2)
+    {
+        qE: "Which salt is used in softening hard water as well as in the glass, soap, and paper industries?",
+        qT: "கடின நீரை மென்மையாக்கவும், கண்ணாடி, சோப்பு மற்றும் காகிதத் தொழிற்சாலைகளிலும் பயன்படும் உப்பு எது?",
+        oE: ["Baking soda", "Bleaching powder", "Washing soda", "Plaster of Paris"],
+        oT: ["சமையல் சோடா", "சலவைத் தூள்", "சலவை சோடா", "பாரிஸ் சாந்து"],
+        a: 2,
+        exp: "Washing Soda (Sodium Carbonate) is used to soften hard water and in glass, soap, and paper manufacturing."
+    },
+
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1)
+    {
+        qE: "What is the chemical name of Baking Soda (NaHCO3)?",
+        qT: "சமையல் சோடாவின் (NaHCO3) வேதியியல் பெயர் என்ன?",
+        oE: ["Sodium carbonate", "Sodium bicarbonate", "Calcium oxychloride", "Sodium chloride"],
+        oT: ["சோடியம் கார்பனேட்", "சோடியம் பைகார்பனேட்", "கால்சியம் ஆக்ஸிகுளோரைடு", "சோடியம் குளோரைடு"],
+        a: 1,
+        exp: "Baking Soda is Sodium bicarbonate (NaHCO3)."
+    },
+    // 54 (a: 3)
+    {
+        qE: "Which compound is used in soda-acid fire extinguishers and also neutralises excess acid in the stomach?",
+        qT: "சோடா-அமில தீயணைப்பான்களில் பயன்படுவதோடு வயிற்றில் உள்ள அதிகப்படியான அமிலத்தை நடுநிலையாக்கும் சேர்மம் எது?",
+        oE: ["Washing soda", "Bleaching powder", "Common salt", "Baking soda"],
+        oT: ["சலவை சோடா", "சலவைத் தூள்", "சாதாரண உப்பு", "சமையல் சோடா"],
+        a: 3,
+        exp: "Baking soda (NaHCO3) is used in soda-acid fire extinguishers, baking powder, and as an antacid."
+    },
+    // 55 (a: 2)
+    {
+        qE: "What is the chemical name and formula of Bleaching Powder?",
+        qT: "சலவைத் தூளின் (Bleaching powder) வேதியியல் பெயர் மற்றும் வாய்ப்பாடு என்ன?",
+        oE: ["Calcium carbonate - CaCO3", "Calcium hydroxide - Ca(OH)2", "Calcium oxychloride - CaOCl2", "Calcium sulphate - CaSO4"],
+        oT: ["கால்சியம் கார்பனேட் - CaCO3", "கால்சியம் ஹைட்ராக்சைடு - Ca(OH)2", "கால்சியம் ஆக்ஸிகுளோரைடு - CaOCl2", "கால்சியம் சல்பேட் - CaSO4"],
+        a: 2,
+        exp: "Bleaching powder is Calcium Oxychloride (CaOCl2), used as a disinfectant and for bleaching cotton and linen."
+    },
+    // 56 (a: 0)
+    {
+        qE: "What is the chemical name of Plaster of Paris, used for plastering fractured bones and making statue casts?",
+        qT: "முறிந்த எலும்புகளை ஒட்ட வைக்கவும் சிலை வார்ப்புகள் செய்யவும் பயன்படும் பாரிஸ் சாந்தின் வேதியியல் பெயர் என்ன?",
+        oE: ["Calcium sulphate hemihydrate", "Calcium oxychloride", "Sodium carbonate", "Potassium aluminium sulphate"],
+        oT: ["கால்சியம் சல்பேட் ஹெமிஹைட்ரேட்", "கால்சியம் ஆக்ஸிகுளோரைடு", "சோடியம் கார்பனேட்", "பொட்டாசியம் அலுமினியம் சல்பேட்"],
+        a: 0,
+        exp: "Plaster of Paris is Calcium Sulphate Hemihydrate (CaSO4·1/2H2O)."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2)
+    {
+        qE: "According to the Arrhenius Theory, neutralisation occurs because hydrogen ions and hydroxide ions react to form what?",
+        qT: "அர்ஹீனியஸ் கொள்கையின்படி, ஹைட்ரஜன் அயனிகளும் ஹைட்ராக்சைடு அயனிகளும் வினைபுரிந்து எதை உருவாக்குவதால் நடுநிலையாக்கல் நிகழ்கிறது?",
+        oE: ["Hydrogen gas", "Carbon dioxide", "Water", "Oxygen"],
+        oT: ["ஹைட்ரஜன் வாயு", "கார்பன் டை ஆக்சைடு", "நீர்", "ஆக்ஸிஜன்"],
+        a: 2,
+        exp: "In the Arrhenius Theory, H+(aq) + OH-(aq) -> H2O(l)."
+    },
+    // 58 (a: 1)
+    {
+        qE: "According to the Bronsted-Lowry Theory, how are an acid and a base defined?",
+        qT: "பிரான்ஸ்டெட்-லௌரி கொள்கையின்படி அமிலம் மற்றும் காரம் எவ்வாறு வரையறுக்கப்படுகின்றன?",
+        oE: ["Acid accepts protons; base donates protons", "Acid donates protons; base accepts protons", "Acid donates electrons; base accepts electrons", "Acid produces OH-; base produces H+"],
+        oT: ["அமிலம் புரோட்டானை ஏற்கும்; காரம் புரோட்டானை வழங்கும்", "அமிலம் புரோட்டானை வழங்கும்; காரம் புரோட்டானை ஏற்கும்", "அமிலம் எலக்ட்ரானை வழங்கும்; காரம் எலக்ட்ரானை ஏற்கும்", "அமிலம் OH- தரும்; காரம் H+ தரும்"],
+        a: 1,
+        exp: "According to the Bronsted-Lowry Theory, acids donate H+ ions (protons) and bases accept H+ ions."
+    },
+    // 59 (a: 0)
+    {
+        qE: "According to G. N. Lewis's Theory, what is an acid?",
+        qT: "ஜி. என். லூயிஸ் கொள்கையின்படி அமிலம் என்பது எது?",
+        oE: ["A species that accepts an electron pair", "A species that donates an electron pair", "A substance that releases OH- ions", "A substance that accepts a proton"],
+        oT: ["எலக்ட்ரான் இணையை ஏற்கும் பொருள்", "எலக்ட்ரான் இணையை வழங்கும் பொருள்", "OH- அயனிகளை வெளியிடும் பொருள்", "புரோட்டானை ஏற்கும் பொருள்"],
+        a: 0,
+        exp: "Lewis defined an acid as an electron-pair acceptor and a base as an electron-pair (lone pair) donor."
+    },
+    // 60 (a: 3)
+    {
+        qE: "Who introduced the pH scale to measure the hydrogen ion concentration in a solution?",
+        qT: "ஒரு கரைசலில் உள்ள ஹைட்ரஜன் அயனிச் செறிவை அளவிடும் pH அளவுகோலை அறிமுகப்படுத்தியவர் யார்?",
+        oE: ["Svante Arrhenius", "G. N. Lewis", "Johannes Bronsted", "S. P. L. Sorenson"],
+        oT: ["ஸ்வாந்தே அர்ஹீனியஸ்", "ஜி. என். லூயிஸ்", "ஜோஹன்னஸ் பிரான்ஸ்டெட்", "எஸ். பி. எல். சாரன்சன்"],
+        a: 3,
+        exp: "S. P. L. Sorenson introduced the pH scale, expressed mathematically as pH = -log10[H+]."
+    },
+
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3)
+    {
+        qE: "What is the pH value of a neutral solution like pure water?",
+        qT: "தூய நீர் போன்ற நடுநிலை கரைசலின் pH மதிப்பு என்ன?",
+        oE: ["0", "5", "14", "7"],
+        oT: ["0", "5", "14", "7"],
+        a: 3,
+        exp: "For a neutral solution like pure water, pH = 7; acidic solutions have pH < 7 and basic solutions have pH > 7."
+    },
+    // 62 (a: 2)
+    {
+        qE: "What is the approximate pH range of human blood?",
+        qT: "மனித இரத்தத்தின் தோராயமான pH மதிப்பு வரம்பு என்ன?",
+        oE: ["1.2 - 2.0", "6.4 - 6.6", "7.3 - 7.5", "8.0 - 9.2"],
+        oT: ["1.2 - 2.0", "6.4 - 6.6", "7.3 - 7.5", "8.0 - 9.2"],
+        a: 2,
+        exp: "Human blood (and human urine) has a pH range of 7.3–7.5."
+    },
+    // 63 (a: 1)
+    {
+        qE: "What is the pH range of stomach acid?",
+        qT: "வயிற்று அமிலத்தின் pH வரம்பு என்ன?",
+        oE: ["0 - 1", "1.2 - 2", "2.2 - 3.4", "4.0 - 4.4"],
+        oT: ["0 - 1", "1.2 - 2", "2.2 - 3.4", "4.0 - 4.4"],
+        a: 1,
+        exp: "Stomach acid has a pH of 1.2–2, while battery acid has a pH of 0–1."
+    },
+    // 64 (a: 0)
+    {
+        qE: "What is the pH value of seawater?",
+        qT: "கடல் நீரின் pH மதிப்பு என்ன?",
+        oE: ["8", "7", "6.5", "10"],
+        oT: ["8", "7", "6.5", "10"],
+        a: 0,
+        exp: "Seawater has a pH of 8."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0)
+    {
+        qE: "What is the pH value of soapy water?",
+        qT: "சோப்பு நீரின் pH மதிப்பு என்ன?",
+        oE: ["12.5", "7.4", "8.0", "9.2"],
+        oT: ["12.5", "7.4", "8.0", "9.2"],
+        a: 0,
+        exp: "Soapy water is strongly basic with a pH of 12.5."
+    },
+    // 66 (a: 2)
+    {
+        qE: "What is the pH range of saliva and cow's milk?",
+        qT: "உமிழ்நீர் மற்றும் பசும்பாலின் pH வரம்பு என்ன?",
+        oE: ["2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6", "7.3 - 7.5"],
+        oT: ["2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6", "7.3 - 7.5"],
+        a: 2,
+        exp: "Saliva and cow's milk have a slightly acidic pH range of 6.4–6.6."
+    },
+    // 67 (a: 3)
+    {
+        qE: "What is the pH value of antacids?",
+        qT: "அமில நீக்கிகளின் (Antacids) pH மதிப்பு என்ன?",
+        oE: ["7", "8", "9.2", "10"],
+        oT: ["7", "8", "9.2", "10"],
+        a: 3,
+        exp: "Antacids have a pH of 10, while baking soda has a pH of 9.2."
+    },
+    // 68 (a: 1)
+    {
+        qE: "What is the pH range of lemon juice and vinegar?",
+        qT: "எலுமிச்சை சாறு மற்றும் வினிகரின் pH வரம்பு என்ன?",
+        oE: ["0 - 1", "2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6"],
+        oT: ["0 - 1", "2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6"],
+        a: 1,
+        exp: "Lemon juice and vinegar have a pH range of 2.2–3.4."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1)
+    {
+        qE: "What is the pH range of black coffee?",
+        qT: "கருப்பு காபியின் pH வரம்பு என்ன?",
+        oE: ["2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6", "8.0 - 9.0"],
+        oT: ["2.2 - 3.4", "4.5 - 5.5", "6.4 - 6.6", "8.0 - 9.0"],
+        a: 1,
+        exp: "Black coffee has a pH range of 4.5–5.5."
+    },
+    // 70 (a: 0)
+    {
+        qE: "Which of the following is an example of a dibasic acid?",
+        qT: "பின்வருவனவற்றில் இருகாரத்துவ அமிலத்திற்கு உதாரணம் எது?",
+        oE: ["H2CO3", "HCl", "HNO3", "H3PO4"],
+        oT: ["H2CO3", "HCl", "HNO3", "H3PO4"],
+        a: 0,
+        exp: "H2SO4 and H2CO3 (carbonic acid) are dibasic acids because they give two hydrogen ions per molecule."
+    },
+    // 71 (a: 2)
+    {
+        qE: "Which of the following is an example of a diacidic base?",
+        qT: "பின்வருவனவற்றில் இருஅமிலத்துவ காரத்திற்கு உதாரணம் எது?",
+        oE: ["NaOH", "KOH", "Mg(OH)2", "Fe(OH)3"],
+        oT: ["NaOH", "KOH", "Mg(OH)2", "Fe(OH)3"],
+        a: 2,
+        exp: "Ca(OH)2 and Mg(OH)2 are diacidic bases giving two hydroxide ions per molecule."
+    },
+    // 72 (a: 3)
+    {
+        qE: "What happens when dilute hydrochloric acid is added to a carbonate salt?",
+        qT: "நீர்த்த ஹைட்ரோகுளோரிக் அமிலத்தை கார்பனேட் உப்புடன் சேர்க்கும்போது என்ன நிகழ்கிறது?",
+        oE: ["Hydrogen burns with a pop sound", "A brick red flame appears", "White precipitate forms", "Carbon dioxide gas evolves with brisk effervescence"],
+        oT: ["ஹைட்ரஜன் வெடிச் சத்தத்துடன் எரியும்", "செங்கல் சிவப்பு சுடர் தோன்றும்", "வெள்ளை வீழ்படிவு உருவாகும்", "நுரைத்துப் பொங்கும் தன்மையுடன் கார்பன் டை ஆக்சைடு வாயு வெளிப்படும்"],
+        a: 3,
+        exp: "Adding HCl to a carbonate salt gives off CO2 gas with brisk effervescence."
+    },
+
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3)
+    {
+        qE: "In the Flame Test, 'Green flashes' indicate the presence of which ion?",
+        qT: "சுடர் சோதனையில் 'பச்சை நிற ஒளிக்கீற்றுகள்' எந்த அயனியின் இருப்பைக் குறிக்கின்றன?",
+        oE: ["Ca", "Na", "K", "Zn2+"],
+        oT: ["Ca", "Na", "K", "Zn2+"],
+        a: 3,
+        exp: "Green flashes in the Flame Test indicate the presence of Zinc ions (Zn2+)."
+    },
+    // 74 (a: 1)
+    {
+        qE: "What property of common salt causes it to absorb moisture from the air?",
+        qT: "சாதாரண உப்பு காற்றிலிருந்து ஈரப்பதத்தை உறிஞ்சுவதற்குக் காரணமான பண்பு எது?",
+        oE: ["Corrosive nature", "Hygroscopic nature", "Basicity", "Ionisation"],
+        oT: ["அரிக்கும் தன்மை", "ஈரப்பதம் உறிஞ்சும் தன்மை", "காரத்துவம்", "அயனியாக்கம்"],
+        a: 1,
+        exp: "Salt is hygroscopic in nature, meaning it tends to absorb moisture from the atmosphere."
+    },
+    // 75 (a: 0)
+    {
+        qE: "What is the term used for the number of replaceable hydroxyl groups present in one molecule of a base?",
+        qT: "ஒரு கார மூலக்கூறில் உள்ள இடப்பெயர்ச்சி செய்யக்கூடிய ஹைட்ராக்சில் தொகுதிகளின் எண்ணிக்கை எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Acidity", "Basicity", "pH", "Neutrality"],
+        oT: ["அமிலத்துவம்", "காரத்துவம்", "pH", "நடுநிலைத்தன்மை"],
+        a: 0,
+        exp: "For bases, the term 'acidity' refers to the number of replaceable hydroxyl groups, while for acids, 'basicity' refers to replaceable hydrogen atoms."
+    },
+    // 76 (a: 2)
+    {
+        qE: "Which acid is used in the manufacture of rayon?",
+        qT: "ரேயான் தயாரிப்பில் பயன்படுத்தப்படும் அமிலம் எது?",
+        oE: ["Acetic acid", "Tartaric acid", "Nitric acid", "Oxalic acid"],
+        oT: ["அசிட்டிக் அமிலம்", "டார்டாரிக் அமிலம்", "நைட்ரிக் அமிலம்", "ஆக்சாலிக் அமிலம்"],
+        a: 2,
+        exp: "Nitric acid (HNO3) is used in the manufacture of rayon, fertilisers, and explosives."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2)
+    {
+        qE: "Which acid is used in the manufacture of alum?",
+        qT: "படிகாரம் தயாரிப்பில் பயன்படுத்தப்படும் அமிலம் எது?",
+        oE: ["Hydrochloric acid", "Citric acid", "Sulphuric acid", "Formic acid"],
+        oT: ["ஹைட்ரோகுளோரிக் அமிலம்", "சிட்ரிக் அமிலம்", "சல்பியூரிக் அமிலம்", "பார்மிக் அமிலம்"],
+        a: 2,
+        exp: "Sulphuric acid (H2SO4) is used in the manufacture of alum, HCl, detergents, drugs, and fertilisers."
+    },
+    // 78 (a: 3)
+    {
+        qE: "What is the pH value of baking soda?",
+        qT: "சமையல் சோடாவின் pH மதிப்பு என்ன?",
+        oE: ["7.0", "8.0", "10.0", "9.2"],
+        oT: ["7.0", "8.0", "10.0", "9.2"],
+        a: 3,
+        exp: "Baking soda (drinking soda) has a pH of 9.2."
+    },
+    // 79 (a: 1)
+    {
+        qE: "Which compound is used in the textile industry for bleaching cotton and linen?",
+        qT: "ஜவுளித் துறையில் பருத்தி மற்றும் லினன் துணிகளை வெளுக்கப் பயன்படும் சேர்மம் எது?",
+        oE: ["Baking soda", "Bleaching powder", "Washing soda", "Common salt"],
+        oT: ["சமையல் சோடா", "சலவைத் தூள்", "சலவை சோடா", "சாதாரண உப்பு"],
+        a: 1,
+        exp: "Bleaching powder (CaOCl2) is used as a disinfectant and for bleaching cotton and linen in the textile industry."
+    },
+    // 80 (a: 0)
+    {
+        qE: "Which mathematical expression represents pOH when hydroxide ions are taken into account?",
+        qT: "ஹைட்ராக்சைடு அயனிகளைக் கணக்கில் கொள்ளும்போது pOH-ஐக் குறிக்கும் கணித சமன்பாடு எது?",
+        oE: ["pOH = -log10[OH-]", "pOH = log10[H+]", "pOH = -log10[H+]", "pOH = 10[OH-]"],
+        oT: ["pOH = -log10[OH-]", "pOH = log10[H+]", "pOH = -log10[H+]", "pOH = 10[OH-]"],
+        a: 0,
+        exp: "Just as pH = -log10[H+], when hydroxide ions are considered, pOH = -log10[OH-]."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3)
+    // 81 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Acids turn blue litmus paper red and methyl orange pink.\n2. Acids turn phenolphthalein pink.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அமிலங்கள் நீல லிட்மஸ் தாளை சிவப்பாகவும், மெத்தில் ஆரஞ்சை இளஞ்சிவப்பாகவும் மாற்றுகின்றன.\n2. அமிலங்கள் பினாப்தலீனை இளஞ்சிவப்பாக மாற்றுகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because phenolphthalein remains colourless in an acidic medium (it turns pink in a basic medium)."
+    },
+    // 82 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. All bases are alkalies, but not all alkalies are bases.\n2. NaOH and KOH are alkalies, whereas Al(OH)3 and Zn(OH)2 are bases.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அனைத்து காரங்களும் எரிகாரங்கள் ஆகும், ஆனால் அனைத்து எரிகாரங்களும் காரங்கள் அல்ல.\n2. NaOH மற்றும் KOH ஆகியவை எரிகாரங்கள் ஆகும், அதே சமயம் Al(OH)3 மற்றும் Zn(OH)2 ஆகியவை காரங்கள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because all alkalies are bases, but not all bases are alkalies. Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Organic acids present in plants and animals are generally weak acids.\n2. Inorganic acids found in rocks and minerals are generally strong acids.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. தாவரங்கள் மற்றும் விலங்குகளில் காணப்படும் கரிம அமிலங்கள் பொதுவாக வலிமை குறைந்த அமிலங்கள் ஆகும்.\n2. பாறைகள் மற்றும் தாதுக்களில் காணப்படும் கனிம அமிலங்கள் பொதுவாக வலிமை மிகுந்த அமிலங்கள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Tomatoes contain Malic acid.\n2. Apples contain Oxalic acid.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. தக்காளியில் மாலிக் அமிலம் உள்ளது.\n2. ஆப்பிளில் ஆக்சாலிக் அமிலம் உள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: Apples contain Malic acid and Tomatoes contain Oxalic acid."
+    },
+
+    // Block 22 (2, 0, 3, 1)
+    // 85 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Sulphuric acid is an effective dehydrating agent.\n2. Hydrochloric acid is used in the tanning of leather.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சல்பியூரிக் அமிலம் ஒரு சிறந்த நீர்நீக்கும் காரணியாகும்.\n2. ஹைட்ரோகுளோரிக் அமிலம் தோல் பதனிடுதலில் பயன்படுத்தப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Tartaric acid is used as a souring agent for pickles.\n2. Nitric acid is used as a food preservative in vinegar.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. டார்டாரிக் அமிலம் ஊறுகாய்களுக்குப் புளிப்புச் சுவையூட்டும் பொருளாகப் பயன்படுகிறது.\n2. வினிகரில் உணவுப் பதப்படுத்தியாக நைட்ரிக் அமிலம் பயன்படுத்தப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because vinegar contains Acetic acid, not Nitric acid."
+    },
+    // 87 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. An acidic solution has a pH greater than 7.\n2. A basic solution has a pH less than 7.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அமிலக் கரைசலின் pH மதிப்பு 7-ஐ விட அதிகமாக இருக்கும்.\n2. காரக் கரைசலின் pH மதிப்பு 7-ஐ விடக் குறைவாக இருக்கும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect: Acidic solutions have pH < 7 and basic solutions have pH > 7."
+    },
+    // 88 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. According to the Lewis Theory, a base accepts an electron pair.\n2. According to the Bronsted-Lowry Theory, a base accepts a hydrogen ion (proton).",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. லூயிஸ் கொள்கையின்படி ஒரு காரம் எலக்ட்ரான் இணையை ஏற்கிறது.\n2. பிரான்ஸ்டெட்-லௌரி கொள்கையின்படி ஒரு காரம் ஹைட்ரஜன் அயனியை (புரோட்டான்) ஏற்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because a Lewis base donates an electron pair. Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2)
+    // 89 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Silver chloride is highly soluble in water.\n2. Salts are mostly solids that melt and boil at high temperatures.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சில்வர் குளோரைடு நீரில் அதிகமாகக் கரையும்.\n2. உப்புகள் பெரும்பாலும் அதிக வெப்பநிலையில் உருகும் மற்றும் கொதிக்கும் திண்மங்கள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because silver chloride is insoluble in water. Statement 2 is correct."
+    },
+    // 90 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. In the Flame Test, Sodium gives a Brick red flame.\n2. In the Flame Test, Calcium gives a Golden yellow flame.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சுடர் சோதனையில் சோடியம் செங்கல் சிவப்பு நிறச் சுடரைக் கொடுக்கிறது.\n2. சுடர் சோதனையில் கால்சியம் தங்க மஞ்சள் நிறச் சுடரைக் கொடுக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: Calcium gives Brick red and Sodium gives Golden yellow."
+    },
+    // 91 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Washing soda is used for softening hard water.\n2. Bleaching powder is used to make cakes and bread soft and spongy.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சலவை சோடா கடின நீரை மென்மையாக்கப் பயன்படுகிறது.\n2. சலவைத் தூள் கேக் மற்றும் ரொட்டிகளை மென்மையாகவும் பஞ்சுபோன்றதாகவும் மாற்றப் பயன்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because baking powder (made with baking soda) makes cakes and bread soft and spongy."
+    },
+    // 92 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Calcium hydroxide is used in whitewashing buildings.\n2. Magnesium hydroxide is used as a medicine for stomach disorders.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கால்சியம் ஹைட்ராக்சைடு கட்டிடங்களுக்கு வெள்ளையடிக்கப் பயன்படுகிறது.\n2. மெக்னீசியம் ஹைட்ராக்சைடு வயிற்றுக் கோளாறுகளுக்கு மருந்தாகப் பயன்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0)
+    // 93 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. HCl is a dibasic acid.\n2. H2SO4 is a tribasic acid.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. HCl என்பது இருகாரத்துவ அமிலமாகும்.\n2. H2SO4 என்பது முக்காரத்துவ அமிலமாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. HCl is monobasic, H2SO4 is dibasic, and H3PO4 is tribasic."
+    },
+    // 94 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Physical examination of an unknown salt using colour, smell, and density is considered unreliable.\n2. Potash alum is an example of a double salt.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. நிறம், மணம் மற்றும் அடர்த்தியைப் பயன்படுத்தி அறியப்படாத உப்பை இயற்பியல் சோதனை செய்வது நம்பகமற்றதாகக் கருதப்படுகிறது.\n2. படிகாரம் ஒரு இரட்டை உப்பிற்கு உதாரணமாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Battery acid has a pH value of 7.\n2. Soapy water has a pH value of 12.5.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மின்கலன் அமிலத்தின் pH மதிப்பு 7 ஆகும்.\n2. சோப்பு நீரின் pH மதிப்பு 12.5 ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because battery acid has a pH of 0–1. Statement 2 is correct."
+    },
+    // 96 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. In the reaction of zinc with sodium hydroxide, hydrogen gas is liberated.\n2. When limestone reacts with dilute sulphuric acid, oxygen gas is given out.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. துத்தநாகம் சோடியம் ஹைட்ராக்சைடுடன் வினைபுரியும்போது ஹைட்ரஜன் வாயு வெளிப்படுகிறது.\n2. சுண்ணாம்புக்கல் நீர்த்த சல்பியூரிக் அமிலத்துடன் வினைபுரியும்போது ஆக்ஸிஜன் வாயு வெளிப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because limestone (CaCO3) reacts with dilute H2SO4 to release carbon dioxide (CO2), not oxygen."
+    },
+
+    // Block 25 (0, 2, 1, 3)
+    // 97 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. NH4OH and Ca(OH)2 are weak bases that ionise partially in aqueous solution.\n2. NaOH and KOH are triacidic bases.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. NH4OH மற்றும் Ca(OH)2 ஆகியவை நீர்க்கரைசலில் பகுதியளவு அயனியாக்கம் அடையும் வலிமை குறைந்த காரங்கள் ஆகும்.\n2. NaOH மற்றும் KOH ஆகியவை முவ்வமிலத்துவ காரங்கள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because NaOH and KOH are monoacidic bases."
+    },
+    // 98 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Plaster of Paris is used for plastering bones and making casts for statues.\n2. Bleaching powder is used as a disinfectant.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பாரிஸ் சாந்து எலும்புகளை ஒட்ட வைக்கவும் சிலை வார்ப்புகள் செய்யவும் பயன்படுகிறது.\n2. சலவைத் தூள் ஒரு கிருமிநாசினியாகப் பயன்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Methyl orange turns yellow in an acidic medium.\n2. Bases turn red litmus paper blue.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மெத்தில் ஆரஞ்சு அமில ஊடகத்தில் மஞ்சள் நிறமாக மாறும்.\n2. காரங்கள் சிவப்பு லிட்மஸ் தாளை நீல நிறமாக மாற்றுகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because methyl orange turns pink in an acidic medium and yellow in a basic medium. Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The pH scale was introduced by Svante Arrhenius.\n2. Pure water has a pH value of 8.5.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. pH அளவுகோல் ஸ்வாந்தே அர்ஹீனியஸால் அறிமுகப்படுத்தப்பட்டது.\n2. தூய நீரின் pH மதிப்பு 8.5 ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. The pH scale was introduced by S. P. L. Sorenson, and pure water has a neutral pH of 7."
+    }
+];
+
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
